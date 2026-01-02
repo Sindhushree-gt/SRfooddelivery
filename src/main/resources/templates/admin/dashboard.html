@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Admin Dashboard</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+		
+		body {
+			font-family: 'Poppins', sans-serif;
+			background-color: #0d1117;
+			color: #e0e0e0;
+			min-height: 100vh;
+		}
+		
+		.navbar-custom {
+			background-color: #161b22;
+			padding: 15px 0;
+			border-bottom: 1px solid #30363d;
+			box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+		}
+		.navbar-custom .navbar-brand {
+			color: #fff;
+			font-weight: 700;
+			font-size: 24px;
+			letter-spacing: 1px;
+		}
+		.navbar-custom .nav-link {
+			color: #c9d1d9;
+			font-weight: 500;
+			padding: 8px 16px;
+			border-radius: 25px;
+			transition: all 0.3s ease;
+		}
+		.navbar-custom .nav-link:hover {
+			background: rgba(255, 255, 255, 0.1);
+			color: #fff;
+			transform: translateY(-2px);
+		}
+		
+		.stat-card {
+			background: #161b22;
+			border: 1px solid #30363d;
+			border-radius: 15px;
+			padding: 25px;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+			text-align: center;
+			transition: all 0.3s ease;
+		}
+		.stat-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+			border-color: #58a6ff;
+		}
+		.stat-value {
+			font-size: 2.5rem;
+			font-weight: 700;
+			color: #58a6ff;
+		}
+		.stat-label {
+			color: #8b949e;
+			font-size: 0.9rem;
+			margin-top: 8px;
+		}
+		
+		.recent-orders {
+			background: #161b22;
+			border: 1px solid #30363d;
+			border-radius: 15px;
+			padding: 25px;
+			box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+		}
+		.recent-orders h4 {
+			color: #fff;
+			font-weight: 700;
+			margin-bottom: 20px;
+		}
+		
+		.table {
+			color: #e0e0e0;
+		}
+		.table thead th {
+			border-bottom: 2px solid #30363d;
+			color: #58a6ff;
+			font-weight: 600;
+		}
+		.table tbody tr {
+			border-bottom: 1px solid #30363d;
+		}
+		.table tbody tr:hover {
+			background-color: #1c2128;
+		}
+		.table td {
+			border-color: #30363d;
+		}
+		
+		h2 {
+			color: #fff;
+			font-weight: 700;
+		}
+		
+		.btn-primary {
+			background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+			border: none;
+			border-radius: 25px;
+			padding: 8px 20px;
+			font-weight: 600;
+			color: #fff;
+			transition: all 0.3s ease;
+		}
+		.btn-primary:hover {
+			background: linear-gradient(135deg, #1f6feb 0%, #58a6ff 100%);
+			transform: translateY(-2px);
+			box-shadow: 0 4px 15px rgba(31, 111, 235, 0.4);
+		}
+		
+		.badge-info {
+			background: linear-gradient(135deg, #58a6ff 0%, #1f6feb 100%);
+			color: #fff;
+			padding: 6px 12px;
+			border-radius: 20px;
+			font-weight: 600;
+		}
+		
+		.alert {
+			border-radius: 10px;
+			border: 1px solid #30363d;
+		}
+		.alert-success {
+			background-color: #1a472a;
+			border-color: #238636;
+			color: #3fb950;
+		}
+		.alert-danger {
+			background-color: #3d1f1f;
+			border-color: #da3633;
+			color: #f85149;
+		}
+		.alert-info {
+			background-color: #1c2b41;
+			border-color: #1f6feb;
+			color: #58a6ff;
+		}
+		
+		.text-muted {
+			color: #8b949e !important;
+		}
+	</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-custom">
+	<div class="container">
+		<a class="navbar-brand" th:href="@{/admin/dashboard}">SR Food Delivery - Admin</a>
+		<div class="ml-auto d-flex align-items-center">
+			<a class="nav-link" th:href="@{/admin/users}">Users</a>
+			<a class="nav-link" th:href="@{/admin/restaurants}">Restaurants</a>
+			<a class="nav-link" th:href="@{/admin/chefs}">Chefs</a>
+			<a class="nav-link" th:href="@{/admin/orders}">Orders</a>
+			<a class="nav-link" th:href="@{/admin/donations}">Donations</a>
+			<a class="nav-link" th:href="@{/logout}">Logout</a>
+		</div>
+	</div>
+</nav>
+
+<div class="container py-4">
+	<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+	<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+	<h2 class="mb-4">Admin Dashboard</h2>
+
+	<div class="row mb-4">
+		<div class="col-md-3 mb-3">
+			<div class="stat-card">
+				<div class="stat-value" th:text="${totalUsers}">0</div>
+				<div class="stat-label">Total Users</div>
+			</div>
+		</div>
+		<div class="col-md-3 mb-3">
+			<div class="stat-card">
+				<div class="stat-value" th:text="${totalRestaurants}">0</div>
+				<div class="stat-label">Restaurants</div>
+			</div>
+		</div>
+		<div class="col-md-3 mb-3">
+			<div class="stat-card">
+				<div class="stat-value" th:text="${totalOrders}">0</div>
+				<div class="stat-label">Total Orders</div>
+			</div>
+		</div>
+		<div class="col-md-3 mb-3">
+			<div class="stat-card">
+				<div class="stat-value" th:text="${totalDonations}">0</div>
+				<div class="stat-label">Available Donations</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="recent-orders">
+		<h4>Recent Orders</h4>
+		<div th:if="${#lists.isEmpty(recentOrders)}" class="text-muted">No recent orders</div>
+		<table class="table" th:if="${!#lists.isEmpty(recentOrders)}">
+			<thead>
+				<tr>
+					<th>Order ID</th>
+					<th>Customer</th>
+					<th>Restaurant</th>
+					<th>Amount</th>
+					<th>Status</th>
+					<th>Date</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr th:each="order : ${recentOrders}">
+					<td th:text="${order.id}">#123</td>
+					<td th:text="${order.user.fullName}">Customer</td>
+					<td>
+						<span th:if="${order.restaurant != null}" th:text="${order.restaurant.name}">Restaurant</span>
+						<span th:if="${order.restaurant == null and order.chefProfile != null}" class="text-muted">Chef Order</span>
+						<span th:if="${order.restaurant == null and order.chefProfile == null}" class="text-muted">—</span>
+					</td>
+					<td th:text="|$${#numbers.formatDecimal(order.totalAmount, 1, 2)}|">$0.00</td>
+					<td><span class="badge badge-info" th:text="${order.status}">NEW</span></td>
+					<td th:text="${#temporals.format(order.createdAt, 'MMM dd, yyyy HH:mm')}">Date</td>
+					<td><a th:href="@{|/admin/orders/${order.id}|}" class="btn btn-sm btn-primary">View</a></td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+<script th:src="@{/js/bootstrap.js}"></script>
+</body>
+</html>

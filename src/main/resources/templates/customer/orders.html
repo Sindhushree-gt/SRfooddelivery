@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Your Orders - SR Food Delivery</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<style>
+		.navbar-custom {
+			background-color: #fc8019;
+			padding: 15px 0;
+		}
+		.navbar-custom .navbar-brand,
+		.navbar-custom .nav-link {
+			color: white;
+		}
+		.order-card {
+			border: 1px solid #e0e0e0;
+			border-radius: 8px;
+			padding: 20px;
+			margin-bottom: 20px;
+			background: #fff;
+		}
+		.status-badge {
+			display: inline-block;
+			padding: 4px 10px;
+			border-radius: 12px;
+			font-size: 12px;
+			font-weight: 600;
+			text-transform: uppercase;
+		}
+		.status-NEW { background-color: #d9edf7; color: #31708f; }
+		.status-CONFIRMED { background-color: #d0f0fd; color: #0c5460; }
+		.status-PREPARING { background-color: #fff3cd; color: #856404; }
+		.status-OUT_FOR_DELIVERY { background-color: #d4edda; color: #155724; }
+		.status-DELIVERED { background-color: #c3e6cb; color: #155724; }
+		.status-CANCELLED { background-color: #f8d7da; color: #721c24; }
+	</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-custom">
+	<div class="container">
+		<a class="navbar-brand" th:href="@{/customer/restaurants}">SR Food Delivery</a>
+		<div class="ml-auto d-flex align-items-center">
+			<a class="nav-link" th:href="@{/customer/restaurants}">Restaurants</a>
+			<a class="nav-link" th:href="@{/customer/donations}">Donations</a>
+			<a class="nav-link" th:href="@{/customer/cart}">
+				<i class="fa fa-shopping-cart"></i>
+				Cart
+				<span class="badge badge-light ml-1" th:text="${cartItemCount}">0</span>
+			</a>
+			<a sec:authorize="isAuthenticated()" class="nav-link" th:href="@{/logout}">Logout</a>
+		</div>
+	</div>
+</nav>
+
+<div class="container py-4">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<div>
+			<h3>Your Orders</h3>
+			<p class="text-muted mb-0">Track your recent deliveries and reorder your favourites.</p>
+		</div>
+		<a class="btn btn-outline-secondary" th:href="@{/customer/restaurants}"><i class="fa fa-arrow-left"></i> Continue Browsing</a>
+	</div>
+
+	<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+	<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+	<div th:if="${#lists.isEmpty(orders)}" class="alert alert-info">
+		No orders yet. Add items to your cart and place your first order!
+	</div>
+
+	<div th:if="${!#lists.isEmpty(orders)}">
+		<div th:each="order : ${orders}" class="order-card">
+			<div class="d-flex justify-content-between align-items-start">
+				<div>
+					<h5 th:if="${order.restaurant != null}" th:text="${order.restaurant.name}">Restaurant</h5>
+					<h5 th:if="${order.chefProfile != null and order.chefProfile.chef != null}" th:text="${order.chefProfile.chef.fullName + ' (Chef)'}">Chef Name</h5>
+					<p class="mb-1 text-muted">
+						Order #<span th:text="${order.id}">1</span> &middot;
+						<span th:text="${#temporals.format(order.createdAt, 'dd MMM yyyy, hh:mm a')}">Date</span>
+					</p>
+					<p class="mb-2"><strong>Total:</strong> <span th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount,1,2)}">₹0.00</span></p>
+				</div>
+				<div>
+					<span class="status-badge" th:classappend="' status-' + ${order.status}" th:text="${order.status}">STATUS</span>
+				</div>
+			</div>
+
+			<div class="mt-3">
+				<h6>Delivery Address</h6>
+				<p class="mb-2" th:text="${order.deliveryAddress}">Address</p>
+				<p class="text-muted" th:if="${order.specialInstructions}" th:text="${'Notes: ' + order.specialInstructions}"></p>
+			</div>
+
+			<div class="mt-3">
+				<h6>Items</h6>
+				<table class="table table-sm mb-0">
+					<thead>
+					<tr>
+						<th>Item</th>
+						<th class="text-center" style="width: 90px;">Qty</th>
+						<th class="text-right" style="width: 120px;">Price</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="item : ${order.items}">
+						<td th:text="${item.itemName}">Item Name</td>
+						<td class="text-center" th:text="${item.quantity}">1</td>
+						<td class="text-right" th:text="'₹' + ${#numbers.formatDecimal(item.lineTotal,1,2)}">₹0.00</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="mt-3">
+				<a th:href="@{|/customer/orders/${order.id}/track|}" class="btn btn-primary btn-sm">
+					<i class="fa fa-map-marker"></i> Track Order
+				</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+<script th:src="@{/js/bootstrap.js}"></script>
+</body>
+</html>

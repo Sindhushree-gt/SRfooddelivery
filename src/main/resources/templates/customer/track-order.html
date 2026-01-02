@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Track Order</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+			min-height: 100vh;
+			padding: 20px;
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+		}
+
+		.tracking-container {
+			max-width: 900px;
+			margin: 0 auto;
+		}
+
+		.tracking-header {
+			background: white;
+			border-radius: 20px;
+			padding: 30px;
+			margin-bottom: 20px;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+		}
+
+		.order-id {
+			font-size: 24px;
+			font-weight: 700;
+			color: #333;
+			margin-bottom: 10px;
+		}
+
+		.order-info {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 20px;
+		}
+
+		.info-item {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.info-item i {
+			color: #ff7a00;
+			font-size: 18px;
+		}
+
+		/* Swiggy-style Progress Tracker */
+		.progress-tracker {
+			background: white;
+			border-radius: 20px;
+			padding: 40px;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+			margin-bottom: 20px;
+		}
+
+		.tracker-title {
+			font-size: 22px;
+			font-weight: 700;
+			color: #333;
+			margin-bottom: 30px;
+			text-align: center;
+		}
+
+		.timeline {
+			position: relative;
+			padding: 20px 0;
+		}
+
+		.timeline::before {
+			content: '';
+			position: absolute;
+			left: 30px;
+			top: 0;
+			bottom: 0;
+			width: 4px;
+			background: #e0e0e0;
+			transition: all 0.5s ease;
+			z-index: 0;
+		}
+
+		.timeline.active::before {
+			background: linear-gradient(to bottom, #28a745 0%, #ff7a00 100%);
+			animation: progressLine 1.5s ease-in-out;
+		}
+
+		@keyframes progressLine {
+			0% {
+				height: 0;
+			}
+			100% {
+				height: 100%;
+			}
+		}
+
+		.timeline-item {
+			position: relative;
+			padding-left: 80px;
+			margin-bottom: 40px;
+			z-index: 2;
+			opacity: 0.5;
+			transform: translateX(-20px);
+			transition: all 0.5s ease;
+		}
+
+		.timeline-item.active {
+			opacity: 1;
+			transform: translateX(0);
+		}
+
+		.timeline-item.completed {
+			opacity: 1;
+		}
+
+		.timeline-icon {
+			position: absolute;
+			left: 0;
+			top: 0;
+			width: 60px;
+			height: 60px;
+			border-radius: 50%;
+			background: #e0e0e0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 24px;
+			color: white;
+			transition: all 0.5s ease;
+			z-index: 3;
+			border: 4px solid var(--white);
+			box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+		}
+
+		.timeline-item.active .timeline-icon {
+			background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+			animation: pulse 2s infinite, bounce 1s ease-in-out infinite;
+			box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.7);
+		}
+
+		@keyframes bounce {
+			0%, 100% {
+				transform: translateY(0);
+			}
+			50% {
+				transform: translateY(-5px);
+			}
+		}
+
+		.timeline-item.completed .timeline-icon {
+			background: #28a745;
+			animation: none;
+		}
+
+		@keyframes pulse {
+			0% {
+				box-shadow: 0 0 0 0 rgba(255, 122, 0, 0.7);
+			}
+			70% {
+				box-shadow: 0 0 0 10px rgba(255, 122, 0, 0);
+			}
+			100% {
+				box-shadow: 0 0 0 0 rgba(255, 122, 0, 0);
+			}
+		}
+
+		.timeline-content {
+			background: #f8f9fa;
+			padding: 20px;
+			border-radius: 12px;
+			transition: all 0.3s ease;
+		}
+
+		.timeline-item.active .timeline-content {
+			background: #fff5eb;
+			border: 2px solid #ff7a00;
+			box-shadow: 0 4px 15px rgba(255, 122, 0, 0.2);
+			animation: slideIn 0.5s ease-out;
+		}
+
+		@keyframes slideIn {
+			from {
+				opacity: 0;
+				transform: translateX(-20px);
+			}
+			to {
+				opacity: 1;
+				transform: translateX(0);
+			}
+		}
+
+		.timeline-item.completed .timeline-content {
+			background: #d4edda;
+			border: 2px solid #28a745;
+		}
+
+		.timeline-title {
+			font-size: 18px;
+			font-weight: 600;
+			color: #333;
+			margin-bottom: 5px;
+		}
+
+		.timeline-desc {
+			font-size: 14px;
+			color: #666;
+		}
+
+		.timeline-time {
+			font-size: 12px;
+			color: #999;
+			margin-top: 5px;
+		}
+
+		/* Order Details */
+		.order-details {
+			background: white;
+			border-radius: 20px;
+			padding: 30px;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+		}
+
+		.details-section {
+			margin-bottom: 30px;
+		}
+
+		.details-section h5 {
+			font-size: 18px;
+			font-weight: 600;
+			color: #333;
+			margin-bottom: 15px;
+			padding-bottom: 10px;
+			border-bottom: 2px solid #ff7a00;
+		}
+
+		.detail-row {
+			display: flex;
+			justify-content: space-between;
+			padding: 12px 0;
+			border-bottom: 1px solid #eee;
+		}
+
+		.detail-row:last-child {
+			border-bottom: none;
+		}
+
+		.detail-label {
+			font-weight: 500;
+			color: #666;
+		}
+
+		.detail-value {
+			color: #333;
+			font-weight: 600;
+		}
+
+		.items-table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+
+		.items-table th {
+			background: #ff7a00;
+			color: white;
+			padding: 12px;
+			text-align: left;
+			font-weight: 600;
+		}
+
+		.items-table td {
+			padding: 12px;
+			border-bottom: 1px solid #eee;
+		}
+
+		.items-table tr:hover {
+			background: #f8f9fa;
+		}
+
+		.btn-back {
+			background: #ff7a00;
+			color: white;
+			padding: 12px 30px;
+			border: none;
+			border-radius: 25px;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-decoration: none;
+			display: inline-block;
+		}
+
+		.btn-back:hover {
+			background: #ff9500;
+			transform: translateY(-2px);
+			box-shadow: 0 4px 15px rgba(255, 122, 0, 0.4);
+		}
+
+		.eta-badge {
+			background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+			color: white;
+			padding: 8px 16px;
+			border-radius: 20px;
+			font-size: 14px;
+			font-weight: 600;
+			display: inline-block;
+			margin-top: 10px;
+		}
+
+
+		@media (max-width: 768px) {
+			.timeline-item {
+				padding-left: 70px;
+			}
+
+			.timeline-icon {
+				width: 50px;
+				height: 50px;
+				font-size: 20px;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="tracking-container">
+		<!-- Header -->
+		<div class="tracking-header">
+			<div class="order-id">Order #<span th:text="${order.id}">123</span></div>
+			<div class="order-info">
+				<div class="info-item">
+					<i class="fa fa-rupee"></i>
+					<span><strong>₹<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></strong></span>
+				</div>
+				<div class="info-item" th:if="${order.restaurant != null}">
+					<i class="fa fa-cutlery"></i>
+					<span th:text="${order.restaurant.name}">Restaurant</span>
+				</div>
+				<div class="info-item" th:if="${order.chefProfile != null and order.chefProfile.chef != null}">
+					<i class="fa fa-user"></i>
+					<span th:text="${order.chefProfile.chef.fullName}">Chef</span>
+				</div>
+				<div class="info-item" th:if="${order.estimatedDeliveryTime != null}">
+					<i class="fa fa-clock-o"></i>
+					<span>ETA: <span th:text="${#temporals.format(order.estimatedDeliveryTime, 'HH:mm')}">20:00</span></span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Swiggy-style Progress Tracker -->
+		<div class="progress-tracker">
+			<div class="tracker-title">Track Your Order</div>
+			<div class="timeline" th:attr="class=${order.status == 'DELIVERED' ? 'timeline active' : (order.status == 'CANCELLED' ? 'timeline' : 'timeline active')}">
+				
+				<!-- Order Placed -->
+				<div class="timeline-item completed" th:classappend="${order.status == 'NEW' ? 'active' : 'completed'}">
+					<div class="timeline-icon">✓</div>
+					<div class="timeline-content">
+						<div class="timeline-title">Order Placed</div>
+						<div class="timeline-desc">We've received your order</div>
+						<div class="timeline-time" th:text="${#temporals.format(order.createdAt, 'MMM dd, HH:mm')}">Time</div>
+					</div>
+				</div>
+
+				<!-- Order Confirmed -->
+				<div class="timeline-item" 
+					 th:classappend="${order.status == 'CONFIRMED' ? 'active' : (order.status == 'PREPARING' || order.status == 'OUT_FOR_DELIVERY' || order.status == 'DELIVERED' ? 'completed' : '')}">
+					<div class="timeline-icon">✓</div>
+					<div class="timeline-content">
+						<div class="timeline-title">Order Confirmed</div>
+						<div class="timeline-desc" th:text="${order.status == 'CONFIRMED' ? 'Restaurant/Chef confirmed your order' : 'Confirmed'}">Confirmed</div>
+					</div>
+				</div>
+
+				<!-- Preparing -->
+				<div class="timeline-item" 
+					 th:classappend="${order.status == 'PREPARING' ? 'active' : (order.status == 'OUT_FOR_DELIVERY' || order.status == 'DELIVERED' ? 'completed' : '')}">
+					<div class="timeline-icon">👨‍🍳</div>
+					<div class="timeline-content">
+						<div class="timeline-title">Preparing Your Order</div>
+						<div class="timeline-desc" th:text="${order.status == 'PREPARING' ? 'Your delicious food is being prepared' : 'Preparing'}">Preparing</div>
+					</div>
+				</div>
+
+				<!-- Out for Delivery -->
+				<div class="timeline-item" 
+					 th:classappend="${order.status == 'OUT_FOR_DELIVERY' ? 'active' : (order.status == 'DELIVERED' ? 'completed' : '')}">
+					<div class="timeline-icon">🚚</div>
+					<div class="timeline-content">
+						<div class="timeline-title">Out for Delivery</div>
+						<div class="timeline-desc" th:text="${order.status == 'OUT_FOR_DELIVERY' ? 'Your order is on the way' : 'On the way'}">On the way</div>
+						<div class="timeline-time" th:if="${order.estimatedDeliveryTime != null}">
+							ETA: <span th:text="${#temporals.format(order.estimatedDeliveryTime, 'HH:mm')}">20:00</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Delivered -->
+				<div class="timeline-item" th:classappend="${order.status == 'DELIVERED' ? 'completed active' : ''}">
+					<div class="timeline-icon">✓</div>
+					<div class="timeline-content">
+						<div class="timeline-title">Delivered</div>
+						<div class="timeline-desc" th:text="${order.status == 'DELIVERED' ? 'Enjoy your meal!' : 'Will be delivered soon'}">Delivered</div>
+						<div class="timeline-time" th:if="${order.actualDeliveryTime != null}" 
+							 th:text="${#temporals.format(order.actualDeliveryTime, 'MMM dd, HH:mm')}">Time</div>
+					</div>
+				</div>
+
+			</div>
+
+			<div th:if="${order.status == 'OUT_FOR_DELIVERY' && order.estimatedDeliveryTime != null}" class="text-center mt-4">
+				<div class="eta-badge">
+					<i class="fa fa-clock-o"></i> Estimated delivery in 
+					<span id="etaMinutes">20 seconds</span>
+				</div>
+			</div>
+		</div>
+
+		<!-- Order Details -->
+		<div class="order-details">
+			<div class="details-section">
+				<h5><i class="fa fa-map-marker"></i> Delivery Address</h5>
+				<div class="detail-row">
+					<span class="detail-value" th:text="${order.deliveryAddress}">Address</span>
+				</div>
+				<div class="detail-row" th:if="${order.specialInstructions}">
+					<span class="detail-label">Special Instructions:</span>
+					<span class="detail-value" th:text="${order.specialInstructions}">Notes</span>
+				</div>
+			</div>
+
+			<div class="details-section" th:if="${order.trackingInfo}">
+				<h5><i class="fa fa-info-circle"></i> Tracking Info</h5>
+				<div class="detail-row">
+					<span class="detail-value" th:text="${order.trackingInfo}">Info</span>
+				</div>
+			</div>
+
+			<div class="details-section" th:if="${order.deliveryPerson != null}">
+				<h5><i class="fa fa-user"></i> Delivery Person</h5>
+				<div class="detail-row">
+					<span class="detail-label">Name:</span>
+					<span class="detail-value" th:text="${order.deliveryPerson.user.fullName}">Name</span>
+				</div>
+				<div class="detail-row" th:if="${order.deliveryPerson.contactNumber}">
+					<span class="detail-label">Contact:</span>
+					<span class="detail-value" th:text="${order.deliveryPerson.contactNumber}">Contact</span>
+				</div>
+			</div>
+
+			<div class="details-section">
+				<h5><i class="fa fa-shopping-cart"></i> Order Items</h5>
+				<table class="items-table">
+					<thead>
+						<tr>
+							<th>Item</th>
+							<th>Quantity</th>
+							<th>Price</th>
+							<th>Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr th:each="item : ${order.items}">
+							<td th:text="${item.itemName}">Item</td>
+							<td th:text="${item.quantity}">1</td>
+							<td th:text="'₹' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">₹0.00</td>
+							<td><strong th:text="'₹' + ${#numbers.formatDecimal(item.lineTotal, 1, 2)}">₹0.00</strong></td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<div class="text-center mt-4">
+				<a th:href="@{/customer/orders}" class="btn-back">
+					<i class="fa fa-arrow-left"></i> Back to Orders
+				</a>
+			</div>
+		</div>
+	</div>
+
+	<script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+	<script th:src="@{/js/bootstrap.js}"></script>
+	<script th:inline="javascript">
+		var orderId = /*[[${order.id}]]*/ null;
+		var currentStatus = /*[[${order.status}]]*/ '';
+		
+		// Auto-refresh order status every 5 seconds
+		if (orderId && currentStatus !== 'DELIVERED' && currentStatus !== 'CANCELLED') {
+			var refreshInterval = setInterval(function() {
+				// Try AJAX first to check status
+				$.ajax({
+					url: '/api/orders/' + orderId + '/track',
+					method: 'GET',
+					headers: {
+						'Accept': 'application/json'
+					},
+					xhrFields: {
+						withCredentials: true
+					},
+					success: function(order) {
+						if (order && order.status && order.status !== currentStatus) {
+							// Status changed, reload page to show new status
+							console.log('Status changed from ' + currentStatus + ' to ' + order.status);
+							clearInterval(refreshInterval);
+							location.reload();
+						}
+					},
+					error: function(xhr, status, error) {
+						// If AJAX fails, just reload the page to get fresh data
+						// This handles authentication issues and network errors
+						console.log('AJAX failed, will reload page');
+					}
+				});
+			}, 5000); // Check every 5 seconds
+			
+			// Fallback: Force reload every 15 seconds to ensure updates are shown
+			// This ensures the page updates even if AJAX fails
+			setInterval(function() {
+				if (currentStatus !== 'DELIVERED' && currentStatus !== 'CANCELLED') {
+					console.log('Fallback reload triggered');
+					location.reload();
+				}
+			}, 15000);
+		}
+
+		// Calculate ETA minutes
+		(function() {
+			var etaElement = document.getElementById('etaMinutes');
+			if (etaElement) {
+				var estimatedTimeStr = /*[[${order.estimatedDeliveryTime}]]*/ null;
+				if (estimatedTimeStr) {
+					function updateETA() {
+						var now = new Date();
+						// Parse the estimated time string (format: "2025-11-12T15:30:00")
+						var eta = new Date(estimatedTimeStr);
+						var diffMs = eta - now;
+						var diffSecs = Math.max(0, Math.ceil(diffMs / 1000));
+						if (etaElement) {
+							// Show seconds if less than 60, otherwise show minutes
+							if (diffSecs < 60) {
+								etaElement.textContent = diffSecs + ' seconds';
+							} else {
+								var diffMins = Math.ceil(diffSecs / 60);
+								etaElement.textContent = diffMins + ' minute' + (diffMins > 1 ? 's' : '');
+							}
+						}
+					}
+					
+					updateETA();
+					// Update every second for real-time countdown
+					setInterval(updateETA, 1000);
+				}
+			}
+		})();
+	</script>
+</body>
+</html>

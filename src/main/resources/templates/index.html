@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SR Food Delivery - Order Delicious Food Online</title>
+  <link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+  <link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #fffaf3;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+      color: white;
+      padding: 18px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      box-shadow: 0 4px 20px rgba(255, 122, 0, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    header .logo {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: white;
+      font-weight: 500;
+      font-size: 16px;
+      padding: 8px 16px;
+      border-radius: 25px;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .nav-links a.btn-primary {
+      background: white;
+      color: #ff7a00;
+      font-weight: 600;
+    }
+
+    .nav-links a.btn-primary:hover {
+      background: #fff5eb;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 122, 0, 0.9) 0%, rgba(255, 149, 0, 0.9) 100%),
+                  url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920') center/cover no-repeat;
+      height: 90vh;
+      min-height: 600px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+      animation: fadeInUp 1s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero h1 {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      font-weight: 700;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin-bottom: 30px;
+      font-size: 1.3rem;
+      font-weight: 300;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.2);
+    }
+
+    .hero button, .hero .btn {
+      padding: 16px 40px;
+      border: none;
+      background: white;
+      color: #ff7a00;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      display: inline-block;
+    }
+
+    .hero button:hover, .hero .btn:hover {
+      background: #fff5eb;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    /* Features Section */
+    .features {
+      padding: 80px 20px;
+      background: white;
+    }
+
+    .features h2 {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 50px;
+      color: #222;
+      font-weight: 700;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      border: 2px solid transparent;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(255, 122, 0, 0.2);
+      border-color: #ff7a00;
+    }
+
+    .feature-icon {
+      font-size: 3.5rem;
+      color: #ff7a00;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: #222;
+      font-weight: 600;
+    }
+
+    .feature-card p {
+      color: #666;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    /* Recipes Section */
+    .recipes {
+      padding: 80px 20px;
+      background: linear-gradient(to bottom, #fffaf3 0%, #fff5eb 100%);
+      text-align: center;
+    }
+
+    .recipes h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: #222;
+      font-weight: 700;
+    }
+
+    .recipes p {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: 50px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .recipe-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .recipe {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .recipe:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(255, 122, 0, 0.3);
+    }
+
+    .recipe img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .recipe-content {
+      padding: 25px;
+    }
+
+    .recipe h4 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #ff7a00;
+      font-weight: 600;
+    }
+
+    /* About Section */
+    .about {
+      padding: 80px 20px;
+      background: white;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .about-image {
+      flex: 1;
+      min-width: 300px;
+      max-width: 500px;
+    }
+
+    .about img {
+      width: 100%;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+
+    .about-text {
+      flex: 1;
+      min-width: 300px;
+      max-width: 600px;
+    }
+
+    .about-text h2 {
+      font-size: 2.5rem;
+      color: #222;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .about-text p {
+      line-height: 1.8;
+      color: #555;
+      font-size: 1.1rem;
+      margin-bottom: 20px;
+    }
+
+    .about-text .btn {
+      display: inline-block;
+      padding: 14px 35px;
+      background: #ff7a00;
+      color: white;
+      border-radius: 50px;
+      font-weight: 600;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .about-text .btn:hover {
+      background: #ff9500;
+      transform: translateY(-3px);
+      box-shadow: 0 6px 20px rgba(255, 122, 0, 0.4);
+    }
+
+    /* Testimonials */
+    .testimonials {
+      padding: 80px 20px;
+      background: linear-gradient(135deg, #fff5eb 0%, #fffaf3 100%);
+      text-align: center;
+    }
+
+    .testimonials h2 {
+      margin-bottom: 50px;
+      font-size: 2.5rem;
+      color: #222;
+      font-weight: 700;
+    }
+
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .testimonial {
+      background: white;
+      padding: 35px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+    }
+
+    .testimonial:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+    }
+
+    .testimonial p {
+      font-style: italic;
+      font-size: 1.1rem;
+      line-height: 1.8;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .testimonial h4 {
+      margin-top: 15px;
+      color: #ff7a00;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .testimonial .stars {
+      color: #ffc107;
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+    }
+
+    /* Footer */
+    footer {
+      background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+      color: white;
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    footer .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    footer .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    footer .social-links a {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.3s ease;
+    }
+
+    footer .social-links a:hover {
+      background: white;
+      color: #ff7a00;
+      transform: translateY(-3px);
+    }
+
+    footer p {
+      font-size: 1rem;
+      margin-top: 20px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .nav-links {
+        width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .hero h1 {
+        font-size: 2.2rem;
+      }
+
+      .hero p {
+        font-size: 1.1rem;
+      }
+
+      .about {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .features h2,
+      .recipes h2,
+      .testimonials h2,
+      .about-text h2 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">🍽️ SR Food Delivery</div>
+    <nav class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#about">About</a>
+      <a href="/login" class="btn-primary">Login</a>
+      <a href="/register">Register</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero" id="home">
+    <div class="hero-content">
+      <h1>Delicious Food, Delivered Fast</h1>
+      <p>Discover amazing restaurants and talented chefs. Order your favorite meals with just a few clicks!</p>
+      <a href="/login" class="btn">Order Now</a>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <h2>Why Choose Us?</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>Fast Delivery</h3>
+        <p>Get your food delivered to your doorstep in record time. We ensure fresh and hot meals every time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">👨‍🍳</div>
+        <h3>Expert Chefs</h3>
+        <p>Order from talented local chefs and discover unique flavors. Support local culinary talent.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⭐</div>
+        <h3>Quality Food</h3>
+        <p>Only the best restaurants and chefs. We curate our partners to ensure the highest quality.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Easy Payment</h3>
+        <p>Secure and hassle-free payment options. Order with confidence and convenience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recipes Section -->
+  <section class="recipes">
+    <h2>Popular Categories</h2>
+    <p>Explore our wide variety of delicious food options</p>
+    <div class="recipe-grid">
+      <div class="recipe">
+        <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400" alt="Breakfast">
+        <div class="recipe-content">
+          <h4>Breakfast</h4>
+        </div>
+      </div>
+      <div class="recipe">
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400" alt="Lunch">
+        <div class="recipe-content">
+          <h4>Lunch</h4>
+        </div>
+      </div>
+      <div class="recipe">
+        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400" alt="Dinner">
+        <div class="recipe-content">
+          <h4>Dinner</h4>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about" id="about">
+    <div class="about-image">
+      <img th:src="@{/images/About Us.png}" alt="About Us" style="width: 100%; height: auto; object-fit: contain;" onerror="this.src='https://images.unsplash.com/photo-1556910103-2c027ebaf42e?w=600&h=400&fit=crop'; this.onerror=null;">
+    </div>
+    <div class="about-text">
+      <h2>About SR Food Delivery</h2>
+      <p>
+        We connect you with your favorite restaurants and talented local chefs, delivering happiness right to your doorstep. 
+        Fast, reliable, and fresh — that's our promise.
+      </p>
+      <p>
+        Whether you're craving traditional favorites or want to explore new flavors from expert chefs, 
+        we've got you covered. Join thousands of satisfied customers who trust us for their daily meals.
+      </p>
+      <a href="/register" class="btn">Get Started</a>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="testimonials">
+    <h2>What Our Customers Say</h2>
+    <div class="testimonial-grid">
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"SR Food Delivery made ordering food so effortless! The delivery was on time and the food was still hot and fresh. Highly recommended!"</p>
+        <h4>– Priya Sharma</h4>
+      </div>
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"I love ordering from local chefs through this platform. The variety is amazing and the quality is always top-notch. Best food delivery service!"</p>
+        <h4>– Rajesh Kumar</h4>
+      </div>
+      <div class="testimonial">
+        <div class="stars">★★★★★</div>
+        <p>"Fast delivery, great food, and excellent customer service. This is my go-to app for all my food delivery needs. Keep up the great work!"</p>
+        <h4>– Anjali Patel</h4>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-content">
+      <div class="social-links">
+        <a href="#"><i class="fa fa-facebook"></i></a>
+        <a href="#"><i class="fa fa-twitter"></i></a>
+        <a href="#"><i class="fa fa-instagram"></i></a>
+        <a href="#"><i class="fa fa-linkedin"></i></a>
+      </div>
+      <p>© 2025 SR Food Delivery. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+  <script th:src="@{/js/bootstrap.js}"></script>
+</body>
+</html>

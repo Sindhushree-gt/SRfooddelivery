@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${menu.title} + ' - Menu'">Menu</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Poppins', sans-serif;
+			background-color: #fffaf3;
+			color: #333;
+		}
+
+		.navbar-custom {
+			background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+			padding: 15px 0;
+			box-shadow: 0 4px 20px rgba(255, 122, 0, 0.3);
+		}
+		.navbar-custom .navbar-brand {
+			color: white;
+			font-weight: 700;
+			font-size: 24px;
+		}
+		.navbar-custom .nav-link {
+			color: white;
+			font-weight: 500;
+			padding: 8px 16px;
+			border-radius: 20px;
+			transition: all 0.3s ease;
+		}
+		.navbar-custom .nav-link:hover {
+			background: rgba(255, 255, 255, 0.2);
+		}
+		.menu-header {
+			background: white;
+			padding: 30px;
+			border-radius: 20px;
+			box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+			margin-bottom: 30px;
+		}
+		.menu-header h3 {
+			font-size: 2rem;
+			font-weight: 700;
+			color: #222;
+			margin-bottom: 10px;
+		}
+		.menu-header p {
+			color: #666;
+			font-size: 16px;
+			line-height: 1.6;
+		}
+		.item-card {
+			background: white;
+			border: 2px solid transparent;
+			border-radius: 15px;
+			padding: 0;
+			margin-bottom: 25px;
+			box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+			transition: all 0.3s ease;
+			overflow: hidden;
+		}
+		.item-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 8px 25px rgba(255, 122, 0, 0.2);
+			border-color: #ff7a00;
+		}
+		.item-card img {
+			width: 100%;
+			height: 220px;
+			object-fit: cover;
+		}
+		.item-card-body {
+			padding: 20px;
+		}
+		.item-name {
+			font-size: 1.3rem;
+			font-weight: 600;
+			color: #222;
+			margin-bottom: 8px;
+		}
+		.item-description {
+			color: #666;
+			font-size: 14px;
+			margin-bottom: 12px;
+			line-height: 1.5;
+		}
+		.item-price {
+			font-size: 24px;
+			font-weight: 700;
+			color: #ff7a00;
+		}
+		.available-badge {
+			display: inline-block;
+			padding: 6px 12px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+		.available-badge.yes {
+			background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+			color: white;
+		}
+		.available-badge.no {
+			background-color: #dc3545;
+			color: white;
+		}
+		.item-tags .tag-chip {
+			display: inline-block;
+			padding: 5px 12px;
+			margin: 5px 5px 0 0;
+			background: #fff4e6;
+			border: 1px solid #ffd5a1;
+			border-radius: 15px;
+			font-size: 12px;
+			color: #ff7a00;
+			font-weight: 500;
+		}
+		.btn-primary {
+			background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+			border: none;
+			border-radius: 25px;
+			padding: 10px 20px;
+			font-weight: 600;
+			transition: all 0.3s ease;
+			box-shadow: 0 4px 15px rgba(255, 122, 0, 0.3);
+		}
+		.btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 6px 20px rgba(255, 122, 0, 0.4);
+		}
+		.btn-primary:disabled {
+			opacity: 0.6;
+			cursor: not-allowed;
+		}
+		.btn-outline-secondary {
+			border: 2px solid #666;
+			color: #666;
+			border-radius: 25px;
+			padding: 10px 20px;
+			font-weight: 500;
+			transition: all 0.3s ease;
+		}
+		.btn-outline-secondary:hover {
+			background: #666;
+			color: white;
+			transform: translateY(-2px);
+		}
+		.section-title {
+			font-size: 28px;
+			font-weight: 700;
+			color: #222;
+			margin-bottom: 25px;
+			position: relative;
+			padding-bottom: 10px;
+		}
+		.section-title::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 60px;
+			height: 4px;
+			background: linear-gradient(135deg, #ff7a00 0%, #ff9500 100%);
+			border-radius: 2px;
+		}
+	</style>
+</head>
+<body>
+	<!-- Navigation -->
+	<nav class="navbar navbar-expand-lg navbar-custom">
+		<div class="container">
+			<a class="navbar-brand" th:href="@{/customer/restaurants}">SR Food Delivery</a>
+			<div class="ml-auto d-flex align-items-center">
+				<a class="nav-link d-flex align-items-center" th:href="@{/customer/cart}">
+					<i class="fa fa-shopping-cart"></i>
+					<span class="ml-1">Cart</span>
+					<span class="badge badge-light ml-2" th:text="${cartItemCount}">0</span>
+				</a>
+				<span sec:authorize="isAuthenticated()" class="text-white mr-3">
+					Welcome, <span sec:authentication="name"></span>
+				</span>
+				<a sec:authorize="isAuthenticated()" class="nav-link" th:href="@{/logout}">Logout</a>
+			</div>
+		</div>
+	</nav>
+
+	<div class="container py-4">
+		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+		<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+		<!-- Menu Header -->
+		<div class="menu-header">
+			<h3 class="mb-1" th:text="${menu.chefProfile != null && menu.chefProfile.chef != null ? menu.chefProfile.chef.fullName : menu.title}">Menu Title</h3>
+			<p class="text-muted mb-2" th:if="${menu.chefProfile != null && menu.chefProfile.chef != null}" th:text="${menu.title}">Menu Name</p>
+			<p class="text-muted mb-0" th:text="${menu.description ?: 'Delicious food awaits!'}">Menu Description</p>
+		</div>
+
+		<!-- Items Count -->
+		<div class="mb-4">
+			<h2 class="section-title">Menu Items 
+				<span class="badge badge-secondary" th:text="${#lists.size(items)}">0</span>
+			</h2>
+		</div>
+
+		<!-- Items List -->
+		<div th:if="${#lists.isEmpty(items)}" class="alert alert-info">
+			<i class="fa fa-info-circle"></i>
+			<span> No items available in this menu yet. Please check back later.</span>
+		</div>
+
+		<div th:if="${!#lists.isEmpty(items)}">
+			<div class="row">
+				<div class="col-md-6 col-lg-4" th:each="item : ${items}">
+					<div class="item-card">
+						<div class="mb-3">
+							<img th:src="${item.imageUrl != null and !item.imageUrl.isEmpty() ? item.imageUrl : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'}" th:alt="${item.name}" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px;">
+						</div>
+						<div class="item-name" th:text="${item.name}">Item Name</div>
+						<div class="item-description" th:text="${item.description ?: 'No description available'}">Description</div>
+						<div class="item-tags" th:if="${item.tags != null and !item.tags.isEmpty()}">
+							<span class="tag-chip" th:each="tag : ${item.tags}" th:text="${availableTags[tag] != null ? availableTags[tag] : tag}">Breakfast</span>
+						</div>
+						<div class="d-flex justify-content-between align-items-center mt-3">
+							<div>
+								<span class="item-price" th:text="'₹' + ${#numbers.formatDecimal(item.price,1,2)}">₹0.00</span>
+							</div>
+							<div>
+								<span class="available-badge" 
+									th:classappend="${item.available} ? 'yes' : 'no'"
+									th:text="${item.available} ? 'Available' : 'Unavailable'">Available</span>
+							</div>
+						</div>
+						<div class="mt-3 d-flex justify-content-end align-items-center">
+							<form class="d-inline" method="post" th:action="@{/customer/cart/add}">
+								<input type="hidden" name="menuItemId" th:value="${item.id}">
+								<input type="hidden" name="quantity" value="1">
+								<input type="hidden" name="returnUrl"
+					       th:value="${#httpServletRequest != null ? #httpServletRequest.requestURI : '/customer/menus/' + menu.id}">
+					<input type="hidden" name="returnQuery"
+					       th:if="${#httpServletRequest != null and #httpServletRequest.queryString != null}"
+					       th:value="${#httpServletRequest.queryString}">
+								<input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+								<button type="submit" class="btn btn-sm btn-primary" th:disabled="${!item.available}">
+									<i class="fa fa-shopping-cart"></i> Add to Cart
+								</button>
+							</form>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Back Button -->
+		<div class="mt-4">
+			<a th:href="@{/customer/restaurants}" class="btn btn-outline-secondary">
+				<i class="fa fa-arrow-left"></i> Back to Restaurants
+			</a>
+		</div>
+	</div>
+
+	<script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+	<script th:src="@{/js/bootstrap.js}"></script>
+</body>
+</html>
+
+

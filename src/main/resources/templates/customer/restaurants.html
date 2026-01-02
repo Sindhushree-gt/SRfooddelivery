@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Browse Restaurants - SR Food Delivery</title>
+	<link rel="stylesheet" th:href="@{/css/bootstrap.css}">
+	<link rel="stylesheet" th:href="@{/css/font-awesome.min.css}">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--primary-color: #ff7a00;
+			--secondary-color: #ff9500;
+			--text-dark: #333;
+			--text-light: #666;
+			--bg-light: #fffaf3;
+			--white: #fff;
+			--shadow: rgba(0, 0, 0, 0.1);
+		}
+
+		* {
+			font-family: 'Poppins', sans-serif;
+		}
+
+		body {
+			background-color: var(--bg-light);
+			color: var(--text-dark);
+		}
+
+		.navbar-custom {
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+			padding: 15px 0;
+			box-shadow: 0 2px 10px var(--shadow);
+		}
+
+		.navbar-custom .navbar-brand {
+			color: white;
+			font-weight: 700;
+			font-size: 24px;
+		}
+
+		.navbar-custom .nav-link {
+			color: white;
+			font-weight: 500;
+			padding: 8px 16px;
+			border-radius: 20px;
+			transition: all 0.3s ease;
+		}
+
+		.navbar-custom .nav-link:hover {
+			background: rgba(255, 255, 255, 0.2);
+		}
+
+		.search-section {
+			background: var(--white);
+			padding: 30px;
+			border-radius: 15px;
+			box-shadow: 0 4px 20px var(--shadow);
+			margin-bottom: 30px;
+		}
+
+		.filter-buttons {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			margin-top: 20px;
+		}
+
+		.filter-btn {
+			padding: 10px 20px;
+			border: 2px solid #e0e0e0;
+			background: var(--white);
+			border-radius: 25px;
+			font-size: 14px;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			color: var(--text-dark);
+		}
+
+		.filter-btn:hover {
+			border-color: var(--primary-color);
+			transform: translateY(-2px);
+		}
+
+		.filter-btn.active {
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+			color: var(--white);
+			border-color: var(--primary-color);
+			box-shadow: 0 4px 12px rgba(255, 122, 0, 0.3);
+		}
+
+		.item-card {
+			background: var(--white);
+			border-radius: 15px;
+			padding: 0;
+			margin-bottom: 25px;
+			box-shadow: 0 4px 15px var(--shadow);
+			transition: all 0.3s ease;
+			overflow: hidden;
+		}
+
+		.item-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 8px 25px rgba(255, 122, 0, 0.2);
+		}
+
+		.item-card img {
+			width: 100%;
+			height: 220px;
+			object-fit: cover;
+		}
+
+		.item-card-body {
+			padding: 20px;
+		}
+
+		.item-name {
+			font-size: 20px;
+			font-weight: 600;
+			color: var(--text-dark);
+			margin-bottom: 8px;
+		}
+
+		.item-meta {
+			font-size: 14px;
+			color: var(--text-light);
+			margin-bottom: 6px;
+		}
+
+		.item-meta i {
+			color: var(--primary-color);
+			margin-right: 5px;
+		}
+
+		.item-description {
+			color: var(--text-light);
+			font-size: 14px;
+			margin: 10px 0;
+			line-height: 1.5;
+		}
+
+		.item-price {
+			font-size: 24px;
+			font-weight: 700;
+			color: var(--primary-color);
+		}
+
+		.available-badge {
+			display: inline-block;
+			padding: 6px 12px;
+			border-radius: 20px;
+			font-size: 12px;
+			font-weight: 600;
+		}
+
+		.available-badge.yes {
+			background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+			color: white;
+		}
+
+		.available-badge.no {
+			background-color: #dc3545;
+			color: white;
+		}
+
+		.tag-chip {
+			display: inline-block;
+			padding: 5px 12px;
+			margin: 5px 5px 0 0;
+			background: #fff4e6;
+			border: 1px solid #ffd5a1;
+			border-radius: 15px;
+			font-size: 12px;
+			color: var(--primary-color);
+			font-weight: 500;
+		}
+
+		.btn-primary {
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+			border: none;
+			border-radius: 25px;
+			padding: 10px 20px;
+			font-weight: 600;
+			transition: all 0.3s ease;
+		}
+
+		.btn-primary:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 4px 12px rgba(255, 122, 0, 0.4);
+		}
+
+		.btn-outline-primary {
+			border: 2px solid var(--primary-color);
+			color: var(--primary-color);
+			border-radius: 25px;
+			padding: 8px 18px;
+			font-weight: 500;
+			transition: all 0.3s ease;
+		}
+
+		.btn-outline-primary:hover {
+			background: var(--primary-color);
+			color: white;
+			transform: translateY(-2px);
+		}
+
+		.section-title {
+			font-size: 28px;
+			font-weight: 700;
+			color: var(--text-dark);
+			margin-bottom: 25px;
+			position: relative;
+			padding-bottom: 10px;
+		}
+
+		.section-title::after {
+			content: '';
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 60px;
+			height: 4px;
+			background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+			border-radius: 2px;
+		}
+	</style>
+</head>
+<body>
+	<!-- Navigation -->
+	<nav class="navbar navbar-expand-lg navbar-custom">
+		<div class="container">
+			<a class="navbar-brand" th:href="@{/}">SR Food Delivery</a>
+			<div class="ml-auto d-flex align-items-center">
+				<a class="nav-link" th:href="@{/customer/orders}">My Orders</a>
+				<a class="nav-link d-flex align-items-center" th:href="@{/customer/cart}">
+					<i class="fa fa-shopping-cart"></i>
+					<span class="ml-1">Cart</span>
+					<span class="badge badge-light ml-2" th:text="${cartItemCount}">0</span>
+				</a>
+				<span sec:authorize="isAuthenticated()" class="text-white mr-3">
+					Welcome, <span sec:authentication="name"></span>
+				</span>
+				<a sec:authorize="!isAuthenticated()" class="nav-link" th:href="@{/login}">Login</a>
+				<a sec:authorize="isAuthenticated()" class="nav-link" th:href="@{/logout}">Logout</a>
+			</div>
+		</div>
+	</nav>
+
+	<div class="container py-4">
+		<div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+		<div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+		<!-- Search and Filter Section -->
+		<div class="search-section">
+			<form method="get" th:action="@{/customer/restaurants}" id="filterForm">
+				<div class="row align-items-center">
+					<div class="col-md-8 mb-3">
+						<input type="text" class="form-control form-control-lg" name="search" id="searchInput"
+						       th:value="${search}" placeholder="Search for food items...">
+					</div>
+					<div class="col-md-4 mb-3">
+						<button type="submit" class="btn btn-primary btn-lg w-100" id="searchButton">
+							<i class="fa fa-search"></i> Search
+						</button>
+					</div>
+				</div>
+				<div class="filter-buttons" id="filterButtonsContainer">
+					<button type="button" class="filter-btn" 
+					        th:each="entry : ${availableTags.entrySet()}"
+					        th:data-tag="${entry.key}"
+					        th:classappend="${selectedTags != null and selectedTags.contains(entry.key)} ? 'active' : ''"
+					        th:text="${entry.value}">Breakfast</button>
+				</div>
+				<div class="mt-2 mb-2">
+					<small class="text-muted">
+						<i class="fa fa-info-circle"></i> Select multiple filters, then click "Apply Filters" or "Search"
+					</small>
+				</div>
+				<div id="tagsContainer">
+					<!-- Hidden inputs for selected tags will be dynamically added here -->
+				</div>
+				<div class="mt-3 d-flex justify-content-between align-items-center">
+					<a th:href="@{/customer/restaurants}" class="btn btn-outline-secondary btn-sm">Clear All</a>
+					<button type="button" id="applyFiltersBtn" class="btn btn-primary btn-sm" style="display: none;">
+						<i class="fa fa-filter"></i> Apply Filters (<span id="filterCount">0</span>)
+					</button>
+				</div>
+			</form>
+		</div>
+
+		<!-- Results Header -->
+		<div class="mb-4">
+			<h2 class="section-title" th:text="${showingItems ? 'Menu Items' : 'Restaurants &amp; Chefs'}">Results</h2>
+		</div>
+
+		<!-- Restaurants & Chef Menus List -->
+		<div th:if="${!showingItems}">
+			<div th:if="${#lists.isEmpty(restaurants) and #lists.isEmpty(chefMenus)}" class="alert alert-info">
+				<i class="fa fa-info-circle"></i>
+				<span th:if="${searchApplied}"> No restaurants or chef menus match your search.</span>
+				<span th:if="${!searchApplied}"> No restaurants or chef menus are available right now. Please check back later.</span>
+			</div>
+
+			<div class="mb-5" th:if="${!#lists.isEmpty(restaurants)}">
+				<h3 class="section-title">Restaurants</h3>
+				<div class="row">
+					<div class="col-md-6 col-lg-4" th:each="r : ${restaurants}">
+						<div class="item-card">
+							<div>
+								<img th:src="${r.imageUrl != null and !r.imageUrl.isEmpty() ? r.imageUrl : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600'}" 
+								     th:alt="${r.name}" 
+								     style="width: 100%; height: 220px; object-fit: cover;"
+								     onerror="if(this.src.indexOf('share.google') === -1) { this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600'; this.onerror=null; } else { this.src='https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600'; this.onerror=null; }">
+							</div>
+							<div class="item-card-body">
+								<div class="item-name" th:text="${r.name}">Restaurant Name</div>
+								<div class="item-meta" th:if="${r.address}">
+									<i class="fa fa-map-marker"></i>
+									<span th:text="${r.address}">Address</span>
+								</div>
+								<div class="item-meta" th:if="${r.openingTime != null and r.closingTime != null}">
+									<i class="fa fa-clock-o"></i>
+									<span th:text="${r.openingTime + ' - ' + r.closingTime}">Hours</span>
+								</div>
+								<div class="item-description" th:text="${r.description ?: 'Delicious food awaits!'}">Description</div>
+								<div class="d-flex justify-content-between align-items-center mt-3">
+									<a class="btn btn-outline-primary" th:href="@{|/customer/restaurants/${r.id}|}">View Restaurant</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="mb-5" th:if="${!#lists.isEmpty(chefMenus)}">
+				<h3 class="section-title">Chef Specials</h3>
+				<div class="row">
+					<div class="col-md-6 col-lg-4" th:each="m : ${chefMenus}">
+						<div class="item-card">
+							<div class="item-card-body">
+								<div class="item-name" th:text="${m.chefProfile != null && m.chefProfile.chef != null ? m.chefProfile.chef.fullName : m.title}">Chef Name</div>
+								<div class="item-meta" th:if="${m.chefProfile != null && m.chefProfile.speciality != null}">
+									<i class="fa fa-star"></i>
+									<span th:text="${m.chefProfile.speciality}">Speciality</span>
+								</div>
+								<div class="item-meta" th:if="${m.chefProfile != null && m.chefProfile.location != null}">
+									<i class="fa fa-map-marker"></i>
+									<span th:text="${m.chefProfile.location}">Location</span>
+								</div>
+								<div class="item-description" th:text="${m.description ?: 'Curated by our chef.'}">Description</div>
+								<div class="d-flex justify-content-between align-items-center mt-3">
+									<a class="btn btn-outline-primary" th:href="@{|/customer/menus/${m.id}|}">View Menu</a>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Items List -->
+		<div th:if="${showingItems}">
+			<div th:if="${#lists.isEmpty(items)}" class="alert alert-info">
+				<i class="fa fa-info-circle"></i> No items match your selected filters.
+			</div>
+
+			<div class="row" th:if="${!#lists.isEmpty(items)}">
+				<div class="col-md-6 col-lg-4" th:each="item : ${items}">
+					<div class="item-card">
+						<div>
+							<img th:src="${item.imageUrl != null and !item.imageUrl.isEmpty() ? item.imageUrl : 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'}" 
+							     th:alt="${item.name}" 
+							     onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'">
+						</div>
+						<div class="item-card-body">
+							<div class="item-name" th:text="${item.name}">Item Name</div>
+							<div class="item-meta" th:if="${item.menu != null and item.menu.restaurant != null}">
+								<i class="fa fa-cutlery"></i>
+								<span th:text="${item.menu.restaurant.name}">Restaurant Name</span>
+							</div>
+							<div class="item-meta" th:if="${item.menu != null and item.menu.chefProfile != null and item.menu.chefProfile.chef != null}">
+								<i class="fa fa-user"></i>
+								<span th:text="${item.menu.chefProfile.chef.fullName}">Chef Name</span>
+							</div>
+							<div class="item-description" th:text="${item.description ?: 'No description available'}">Description</div>
+							<div class="item-tags" th:if="${item.tags != null and !item.tags.isEmpty()}">
+								<span class="tag-chip" th:each="tag : ${item.tags}" th:text="${availableTags[tag] != null ? availableTags[tag] : tag}">Breakfast</span>
+							</div>
+							<div class="d-flex justify-content-between align-items-center mt-3">
+								<span class="item-price" th:text="'₹' + ${#numbers.formatDecimal(item.price,1,2)}">₹0.00</span>
+								<span class="available-badge" 
+								      th:classappend="${item.available} ? ' yes' : ' no'"
+								      th:text="${item.available} ? 'Available' : 'Unavailable'">Available</span>
+							</div>
+							<div class="mt-3 d-flex justify-content-between align-items-center" th:if="${item.menu != null}">
+								<a class="btn btn-sm btn-outline-primary" th:href="@{|/customer/menus/${item.menu.id}|}">View Menu</a>
+								<form class="d-inline" method="post" th:action="@{/customer/cart/add}">
+									<input type="hidden" name="menuItemId" th:value="${item.id}">
+									<input type="hidden" name="quantity" value="1">
+									<input type="hidden" name="returnUrl"
+									       th:value="${#httpServletRequest != null ? #httpServletRequest.requestURI : '/customer/restaurants'}">
+									<input type="hidden" name="returnQuery"
+									       th:if="${#httpServletRequest != null and #httpServletRequest.queryString != null}"
+									       th:value="${#httpServletRequest.queryString}">
+									<input type="hidden" th:if="${_csrf != null}" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+									<button type="submit" class="btn btn-sm btn-primary" th:disabled="${!item.available}">
+										<i class="fa fa-shopping-cart"></i> Add to Cart
+									</button>
+								</form>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script th:src="@{/js/jquery-3.4.1.min.js}"></script>
+	<script th:src="@{/js/bootstrap.js}"></script>
+	<script>
+		document.addEventListener('DOMContentLoaded', function() {
+			// Properly convert Thymeleaf list to JavaScript array
+			var selectedTags = /*[[${selectedTags}]]*/ [];
+			// Ensure it's an array
+			if (!Array.isArray(selectedTags)) {
+				if (typeof selectedTags === 'string' && selectedTags.length > 0) {
+					selectedTags = selectedTags.split(',');
+				} else if (selectedTags && typeof selectedTags === 'object') {
+					// Try to convert object/collection to array
+					selectedTags = Array.from(selectedTags);
+				} else {
+					selectedTags = [];
+				}
+			}
+			
+			console.log('Initial selectedTags:', selectedTags);
+			
+			var filterButtons = document.querySelectorAll('.filter-btn');
+			var tagsContainer = document.getElementById('tagsContainer');
+			var form = document.getElementById('filterForm');
+			var searchInput = document.getElementById('searchInput');
+
+			// Function to update hidden tag inputs
+			function updateTagInputs() {
+				// Remove ALL existing tag inputs
+				var existingInputs = tagsContainer.querySelectorAll('input[name="tags"]');
+				existingInputs.forEach(function(input) {
+					input.remove();
+				});
+				
+				// Add new inputs for each selected tag
+				selectedTags.forEach(function(tag) {
+					if (tag) {
+						var input = document.createElement('input');
+						input.type = 'hidden';
+						input.name = 'tags';
+						input.value = tag;
+						tagsContainer.appendChild(input);
+					}
+				});
+				
+				console.log('Updated tag inputs. Selected tags:', selectedTags, 'Inputs created:', selectedTags.length);
+			}
+			
+			// Initialize: create inputs for initial selected tags
+			updateTagInputs();
+
+			// Initialize button states based on selectedTags
+			filterButtons.forEach(function(btn) {
+				var tag = btn.getAttribute('data-tag');
+				if (tag && selectedTags.indexOf(tag) !== -1) {
+					btn.classList.add('active');
+				}
+			});
+			
+			// Initialize Apply Filters button state
+			var applyBtn = document.getElementById('applyFiltersBtn');
+			var filterCount = document.getElementById('filterCount');
+			if (applyBtn && selectedTags.length > 0) {
+				applyBtn.style.display = 'inline-block';
+				if (filterCount) {
+					filterCount.textContent = selectedTags.length;
+				}
+			}
+
+			// Handle filter button clicks - NO auto-submit, allow multiple selections
+			filterButtons.forEach(function(btn) {
+				btn.addEventListener('click', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					
+					var tag = this.getAttribute('data-tag');
+					if (!tag) {
+						console.error('No tag attribute found on button');
+						return;
+					}
+					
+					// Toggle tag selection
+					if (this.classList.contains('active')) {
+						// Remove tag
+						this.classList.remove('active');
+						selectedTags = selectedTags.filter(function(t) { return t !== tag; });
+					} else {
+						// Add tag
+						this.classList.add('active');
+						if (selectedTags.indexOf(tag) === -1) {
+							selectedTags.push(tag);
+						}
+					}
+					
+					console.log('Tag toggled:', tag, 'Selected tags now:', selectedTags);
+					
+					// Update hidden inputs immediately (but don't submit)
+					updateTagInputs();
+					
+					// Show/hide Apply Filters button based on selections
+					var applyBtn = document.getElementById('applyFiltersBtn');
+					var filterCount = document.getElementById('filterCount');
+					if (applyBtn) {
+						if (selectedTags.length > 0) {
+							applyBtn.style.display = 'inline-block';
+							if (filterCount) {
+								filterCount.textContent = selectedTags.length;
+							}
+						} else {
+							applyBtn.style.display = 'none';
+							if (filterCount) {
+								filterCount.textContent = '0';
+							}
+						}
+					}
+					
+					// DO NOT auto-submit - let user select multiple filters first
+					// Form will submit only when user clicks "Apply Filters" or "Search"
+				});
+			});
+			
+			// Handle Apply Filters button
+			var applyFiltersBtn = document.getElementById('applyFiltersBtn');
+			if (applyFiltersBtn) {
+				applyFiltersBtn.addEventListener('click', function(e) {
+					e.preventDefault();
+					updateTagInputs();
+					form.submit();
+				});
+			}
+			
+			// Ensure tags are updated before search
+			var searchButton = document.getElementById('searchButton');
+			if (searchButton) {
+				searchButton.addEventListener('click', function(e) {
+					updateTagInputs();
+				});
+			}
+			
+			// Handle search form submission - preserve selected tags
+			if (form) {
+				form.addEventListener('submit', function(e) {
+					// Ensure tags are up to date before submission
+					updateTagInputs();
+					
+					var inputs = tagsContainer.querySelectorAll('input[name="tags"]');
+					console.log('Form submitting with', inputs.length, 'tags');
+				});
+			}
+		});
+	</script>
+</body>
+</html>
+
+
